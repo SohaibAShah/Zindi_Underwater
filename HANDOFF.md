@@ -7,8 +7,15 @@ Last updated 2026-10-20. Read this, then `scripts/cv_harness.py` and `train.py`.
 - **Objective**: Predict the fraction of total underwater acoustic energy contributed by an added vessel passage (`share_added_vessel`) and diagnostic vessel presence evidence (`score_added_vessel`) for 1,500 test windows.
 - **Input Data**: 15-minute continuous observation windows split across 25 logarithmic Third-Octave Level (TOL) bands (31.6 Hz to 7943.3 Hz), totaling 375 acoustic features per row.
 - **Primary Leaderboard Metric**: $\text{Leaderboard Score} = 1.0 - \text{RMSE}(\text{share\_added\_vessel})$. Higher is better (perfect = 1.0). Each test window contributes equally.
-- **Diagnostic Metric**: ROC-AUC on `score_added_vessel` (evaluated for diagnostic analysis, does not affect the competition leaderboard standings).
+- **Diagnostic Metric**: ROC-AUC on `score_added_vessel` (diagnostic only, does not affect leaderboard rank).
 - **Submission format**: `ID,share_added_vessel,score_added_vessel` with strictly bounded values in $[0.0, 1.0]$.
+- **First Public Result (2026-10-20)**:
+  - **User**: SohaibAShah (Rank 96, 1 submission used)
+  - **Public Score**: `0.742960353`
+  - **RMSE (Share Added Vessel)**: `0.257039646` ($1 - 0.257039646 = 0.742960354$)
+  - **ROC-AUC (Score Added Vessel)**: `0.5186`
+  - **Rank 1 Benchmark (ruicodex)**: Public Score `0.872031472` (RMSE `0.127968527`, ROC-AUC `0.713088888`).
+  - **Strategic Diagnosis**: The gap (0.12907 RMSE) is largely driven by zero-inflation in the test set. A large fraction of test windows contain NO added vessel ($Y = 0.0$). A continuous single regressor predicting ~0.25 on pure background windows incurs a $(0.25 - 0.0)^2 = 0.0625$ MSE penalty. A **Two-Stage Hurdle Architecture** (Stage 1: Binary Classifier $P(\text{vessel}) \in [0, 1]$ optimizing diagnostic ROC-AUC, Stage 2: Conditional Regressor $S$, predicting $\hat{Y} = P \times S$) is the key to matching Rank 1's 0.872+ score!
 
 ## State
 - **Data Ingestion**:
