@@ -1,0 +1,107 @@
+============================================================================
+  ZINDI UNDERWATER VESSEL NOISE CHALLENGE (FRENCH EMBASSY IN SOUTH AFRICA)
+  Leaderboard Metric: 1.0 - RMSE(share_added_vessel)
+  Diagnostic Metric: ROC-AUC(score_added_vessel)
+  5-Fold Cross-Validation & Multi-GBDT Ensembling (Random Seed: 42)
+============================================================================
+
+[1/6] Loading Raw Datasets from data/raw/...
+Train Shape: (2500, 378)
+Test Shape : (1500, 376)
+share_added_vessel: min=0.0000, mean=0.2032, max=0.8500
+score_added_vessel: positive presence rate = 0.6952
+
+[2/6] Extracting Acoustic Physics & CPA Domain Features...
+Engineered Feature Space: 416 features (from 375 acoustic inputs)
+
+[3/6] Running Baseline Model (5-Fold CV, Seed: 42)...
+/home/syed/PhD/Zindigi_Underwater/.venv/lib/python3.11/site-packages/sklearn/linear_model/_ridge.py:227: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 1.7273299366508855e-22.
+  return linalg.solve(A, Xy, assume_a="pos", overwrite_a=True).T
+/home/syed/PhD/Zindigi_Underwater/.venv/lib/python3.11/site-packages/sklearn/linear_model/_ridge.py:227: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 1.7206318348656768e-22.
+  return linalg.solve(A, Xy, assume_a="pos", overwrite_a=True).T
+/home/syed/PhD/Zindigi_Underwater/.venv/lib/python3.11/site-packages/sklearn/linear_model/_ridge.py:227: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 1.7024123336344656e-22.
+  return linalg.solve(A, Xy, assume_a="pos", overwrite_a=True).T
+/home/syed/PhD/Zindigi_Underwater/.venv/lib/python3.11/site-packages/sklearn/linear_model/_ridge.py:227: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 2.6948702883115726e-20.
+  return linalg.solve(A, Xy, assume_a="pos", overwrite_a=True).T
+/home/syed/PhD/Zindigi_Underwater/.venv/lib/python3.11/site-packages/sklearn/linear_model/_ridge.py:227: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 1.7039104592817356e-22.
+  return linalg.solve(A, Xy, assume_a="pos", overwrite_a=True).T
+>> Baseline Ridge OOF RMSE: 0.10565 | Leaderboard Score (1-RMSE): 0.89435 <<
+
+[4/6] Running 5-Fold LightGBM (Seed: 42)...
+
+========== Training LightGBM (5-Fold CV, Objective: RMSE, Seed: 42) ==========
+/home/syed/PhD/Zindigi_Underwater/.venv/lib/python3.11/site-packages/lightgbm/sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
+  eval_set = _validate_eval_set_Xy(eval_set=eval_set, eval_X=eval_X, eval_y=eval_y)
+  Fold 1/5 | RMSE: 0.05084 | Score (1-RMSE): 0.94916 (Best Iter: 600)
+/home/syed/PhD/Zindigi_Underwater/.venv/lib/python3.11/site-packages/lightgbm/sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
+  eval_set = _validate_eval_set_Xy(eval_set=eval_set, eval_X=eval_X, eval_y=eval_y)
+  Fold 2/5 | RMSE: 0.04371 | Score (1-RMSE): 0.95629 (Best Iter: 390)
+/home/syed/PhD/Zindigi_Underwater/.venv/lib/python3.11/site-packages/lightgbm/sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
+  eval_set = _validate_eval_set_Xy(eval_set=eval_set, eval_X=eval_X, eval_y=eval_y)
+  Fold 3/5 | RMSE: 0.04926 | Score (1-RMSE): 0.95074 (Best Iter: 399)
+/home/syed/PhD/Zindigi_Underwater/.venv/lib/python3.11/site-packages/lightgbm/sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
+  eval_set = _validate_eval_set_Xy(eval_set=eval_set, eval_X=eval_X, eval_y=eval_y)
+  Fold 4/5 | RMSE: 0.05355 | Score (1-RMSE): 0.94645 (Best Iter: 599)
+/home/syed/PhD/Zindigi_Underwater/.venv/lib/python3.11/site-packages/lightgbm/sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
+  eval_set = _validate_eval_set_Xy(eval_set=eval_set, eval_X=eval_X, eval_y=eval_y)
+  Fold 5/5 | RMSE: 0.05172 | Score (1-RMSE): 0.94828 (Best Iter: 373)
+>> LightGBM Overall OOF RMSE: 0.04993 | Leaderboard Score (1-RMSE): 0.95007 <<
+
+[5/6] Running 5-Fold XGBoost and CatBoost (Seed: 42)...
+
+========== Training XGBoost (Hist, 5-Fold CV, Objective: RMSE, Seed: 42) ==========
+  Fold 1/5 | RMSE: 0.05383 | Score (1-RMSE): 0.94617 (Best Iter: 599)
+  Fold 2/5 | RMSE: 0.04514 | Score (1-RMSE): 0.95486 (Best Iter: 598)
+  Fold 3/5 | RMSE: 0.05269 | Score (1-RMSE): 0.94731 (Best Iter: 598)
+  Fold 4/5 | RMSE: 0.05778 | Score (1-RMSE): 0.94222 (Best Iter: 598)
+  Fold 5/5 | RMSE: 0.05229 | Score (1-RMSE): 0.94771 (Best Iter: 557)
+>> XGBoost Overall OOF RMSE: 0.05251 | Leaderboard Score (1-RMSE): 0.94749 <<
+
+========== Training CatBoost (5-Fold CV, Objective: RMSE, Seed: 42) ==========
+  Fold 1/5 | RMSE: 0.04806 | Score (1-RMSE): 0.95194 (Best Iter: 599)
+  Fold 2/5 | RMSE: 0.04446 | Score (1-RMSE): 0.95554 (Best Iter: 599)
+  Fold 3/5 | RMSE: 0.04852 | Score (1-RMSE): 0.95148 (Best Iter: 599)
+  Fold 4/5 | RMSE: 0.05462 | Score (1-RMSE): 0.94538 (Best Iter: 594)
+  Fold 5/5 | RMSE: 0.05269 | Score (1-RMSE): 0.94731 (Best Iter: 597)
+>> CatBoost Overall OOF RMSE: 0.04980 | Leaderboard Score (1-RMSE): 0.95020 <<
+
+[6/6] Multi-Model Blending & Submission Generation...
+Equal Ensemble OOF RMSE: 0.04860 | Score (1-RMSE): 0.95140
+Optimal Ensemble Weights: LightGBM=0.491, XGBoost=0.000, CatBoost=0.509
+Optimal Weighted Ensemble OOF RMSE: 0.04801 | Score (1-RMSE): 0.95199
+Submission saved: /home/syed/PhD/Zindigi_Underwater/submissions/sub_baseline.csv
+  Shape: (1500, 3)
+  share_added_vessel: min=0.00000, mean=0.44984, max=1.00000
+  score_added_vessel: min=0.00000, mean=0.79933, max=0.99991
+Submission saved: /home/syed/PhD/Zindigi_Underwater/submissions/sub_lgb_5fold.csv
+  Shape: (1500, 3)
+  share_added_vessel: min=0.00000, mean=0.24395, max=0.64998
+  score_added_vessel: min=0.00000, mean=0.69470, max=0.99700
+Submission saved: /home/syed/PhD/Zindigi_Underwater/submissions/sub_xgb_5fold.csv
+  Shape: (1500, 3)
+  share_added_vessel: min=0.00000, mean=0.19978, max=0.60180
+  score_added_vessel: min=0.00000, mean=0.64150, max=0.99514
+Submission saved: /home/syed/PhD/Zindigi_Underwater/submissions/sub_catboost_5fold.csv
+  Shape: (1500, 3)
+  share_added_vessel: min=0.00000, mean=0.25143, max=0.70688
+  score_added_vessel: min=0.00000, mean=0.71963, max=0.99830
+Submission saved: /home/syed/PhD/Zindigi_Underwater/submissions/sub_ensemble_equal.csv
+  Shape: (1500, 3)
+  share_added_vessel: min=0.00000, mean=0.23172, max=0.64968
+  score_added_vessel: min=0.00000, mean=0.69159, max=0.99699
+Submission saved: /home/syed/PhD/Zindigi_Underwater/submissions/sub_ensemble_weighted.csv
+  Shape: (1500, 3)
+  share_added_vessel: min=0.00000, mean=0.24776, max=0.67420
+  score_added_vessel: min=0.00000, mean=0.70938, max=0.99764
+
+============================================================================
+ SUMMARY OF 5-FOLD CV OOF VALIDATION RESULTS (Seed: 42):
+============================================================================
+ Baseline Ridge            : RMSE = 0.10565 | Score (1-RMSE) = 0.89435
+ 5-Fold XGBoost            : RMSE = 0.05251 | Score (1-RMSE) = 0.94749
+ 5-Fold CatBoost           : RMSE = 0.04980 | Score (1-RMSE) = 0.95020
+ 5-Fold LightGBM           : RMSE = 0.04993 | Score (1-RMSE) = 0.95007
+ Equal Ensemble (LGB+XGB+CB): RMSE = 0.04860 | Score (1-RMSE) = 0.95140
+ Optimal Weighted Ensemble : RMSE = 0.04801 | Score (1-RMSE) = 0.95199
+============================================================================
+Pipeline execution complete!
