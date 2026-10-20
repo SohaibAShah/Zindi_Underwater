@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parent
 def main():
     parser = argparse.ArgumentParser(description="Underwater Vessel Noise Challenge Master Pipeline")
     parser.add_argument("--seed", type=int, default=42, help="Random seed for strict leaderboard reproducibility")
+    parser.add_argument("--feature-mode", choices=["domain_only", "all"], default="domain_only", help="Feature set: time-invariant domain physics only or all features")
     parser.add_argument("--skip-cb", action="store_true", help="Skip CatBoost for rapid debugging")
     parser.add_argument("--skip-xgb", action="store_true", help="Skip XGBoost for rapid debugging")
     args = parser.parse_args()
@@ -83,7 +84,13 @@ def main():
     test_feat = prepare_datasets(test, is_test=True)
 
     drop_cols = [id_col, target_share, target_score]
-    feature_cols = [c for c in train_feat.columns if c not in drop_cols]
+    if args.feature_mode == "domain_only":
+        # Time-invariant domain acoustic physics features (86 features, preventing minute-specific overfitting)
+        feature_cols = [c for c in train_feat.columns if c not in drop_cols and not (c.startswith("m") and "_TOL_" in c)]
+        print(f"  Feature Mode: Time-Invariant Domain Physics (86 features)", flush=True)
+    else:
+        feature_cols = [c for c in train_feat.columns if c not in drop_cols]
+        print(f"  Feature Mode: All Features (Domain + Raw Acoustic Spectrogram, {len(feature_cols)} features)", flush=True)
 
     X = train_feat[feature_cols].copy()
     X_test = test_feat[feature_cols].copy()
