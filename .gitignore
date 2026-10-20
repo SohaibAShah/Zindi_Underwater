@@ -10,5 +10,7 @@ catboost_info/
 
 # large artefacts
 /models/
+/oof/
 /runs/*/oof.npy
 /runs/*/test.npy
+*.npy

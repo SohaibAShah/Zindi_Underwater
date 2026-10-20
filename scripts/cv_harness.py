@@ -26,7 +26,7 @@ import lightgbm as lgb
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.features import prepare_datasets  # noqa: E402
-from src.utils import evaluate_metrics     # noqa: E402
+from src.utils import evaluate_metrics, seed_everything     # noqa: E402
 
 T_SHARE = "share_added_vessel"
 T_SCORE = "score_added_vessel"
