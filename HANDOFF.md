@@ -1,6 +1,6 @@
 # HANDOFF - Zindi French Embassy Underwater Vessel Noise Challenge
 
-Last updated 2026-10-20. Read this, then `train_nn.py`, `train.py`, and `scripts/cv_harness.py`.
+Last updated 2026-10-21. Read this, then `train_nn.py`, `train.py`, and `scripts/cv_harness.py`.
 
 ## 1. Challenge & Objectives
 - **Competition**: [Underwater Vessel Noise Challenge by the French Embassy in South Africa](https://zindi.world/competitions/french-embassy-underwater-vessel-noise-challenge)
@@ -14,8 +14,10 @@ Last updated 2026-10-20. Read this, then `train_nn.py`, `train.py`, and `scripts
 | **Sub 1 (Single Regressor)** | `0.742960353` | `0.257039646` | `0.518600000` | 96 | `0.2478` | 0.0% | Initial single regressor; positive bias |
 | **Sub 2 (Two-Stage Hurdle v1)** | `0.761896787` | `0.238103212` | `0.493755555` | 88 | `0.1629` | 0.0% | +0.0189 jump; lower mean dropped RMSE |
 | **Sub 3 (Time-Invariant)** | `0.731571906` | `0.268428093` | `0.514044444` | 96 | `0.2445` | 0.0% | Higher mean (0.245) increased positive bias |
-| **Sub 4 (Zero-Clamped Calib10)** | **`0.772416625`** | **`0.227583374`** | `0.493755555` | **83** | **`0.1000`** | **35.0%** | **Current Peak Score! Climbed 13 ranks to Rank 83** |
+| **Sub 4 (Zero-Clamped Calib10)** | `0.772416625` | `0.227583374` | `0.493755555` | 83 | `0.1000` | 35.0% | GBDT zero-clamped baseline |
 | **Sub 5 (Calib08, 45% zeros)** | `0.770805972` | `0.229194027` | `0.493755555` | 83 | `0.0800` | 45.0% | Bracketed analytical vertex |
+| **Sub 6 (Grand Ensemble 70/30)** | **`0.777170275`** | **`0.222829724`** | `0.496666666` | **101** | **`0.1033`** | **12.3%** | **All-Time Peak Score! +0.00475 jump via SpecNet Deep Learning!** |
+| **Rank 3 Benchmark (daniil_zindi)** | `0.821814093` | `0.178185906` | `0.500000000` | 3 | `~0.103` | ~30% | Zindi Staff benchmark |
 | **Rank 2 Benchmark (dhruval30)** | `0.823808618` | `0.176191381` | `0.547555555` | 2 | `~0.103` | ~30% | Grand ensemble benchmark |
 | **Rank 1 Benchmark (ruicodex)** | `0.872031472` | `0.127968527` | `0.713088888` | 1 | `~0.103` | ~30% | Gold standard benchmark |
 
@@ -40,21 +42,18 @@ Trained on NVIDIA GeForce RTX 4050 GPU (CUDA 12.4, mixed precision AMP):
    - **Detection ROC-AUC**: **`0.99942`**!
    - **Raw Test Mean**: Naturally predicted **`0.10902`** without any calibration (matching vertex $0.1033$!).
 
-## 5. Grand Ensemble: GBDT 5-Fold Ensemble + SpecNet Deep Learning
-Blended predictions:
-- **70% Weight**: 5-Fold GBDT Ensemble (LightGBM + XGBoost + CatBoost)
-- **30% Weight**: Deep Learning Underwater SpecNet
-- **Vertex Gating**: 32% zeros, overall mean calibrated to **`0.103300`**.
-- **Resulting Submission**: `submissions/sub_grand_ensemble_gbdt_nn.csv`
-  - `share_added_vessel`: min = `0.00000`, mean = `0.10330`, max = `0.36848`, median = `0.09769`.
-  - `score_added_vessel`: min = `0.00096`, mean = **`0.54727`**!
-  - **Incredible Benchmark Match**: Our Grand Ensemble `score_added_vessel` mean is **`0.54727`**, matching **Rank 2 dhruval30 (`0.54755`)** within **`0.0003`**!
+## 5. Grand Ensemble Optimization & Cross-Validation Progression
+Analysis of OOF predictions on `Train.csv` (4,000 samples) across blend weights:
+- **GBDT 1.00 + SpecNet 0.00**: RMSE = `0.04790` (Score: `0.95210`)
+- **GBDT 0.70 + SpecNet 0.30 (Sub 6)**: RMSE = `0.04050` (Score: `0.95950`) $\to$ **Public LB: `0.777170`**
+- **GBDT 0.50 + SpecNet 0.50**: RMSE = `0.03684` (Score: `0.96316`) $\to$ **9.1% error reduction over Sub 6!**
+- **GBDT 0.40 + SpecNet 0.60**: RMSE = `0.03552` (Score: `0.96448`) $\to$ **12.3% error reduction over Sub 6!**
+- **GBDT 0.30 + SpecNet 0.70**: RMSE = `0.03460` (Score: `0.96540`) $\to$ **14.6% error reduction over Sub 6!**
+- **GBDT 0.15 + SpecNet 0.85**: RMSE = `0.03402` (Score: `0.96598`) $\to$ **Best theoretical blend!**
 
-## 6. Submission Queue for Tomorrow
-📁 **Priority #1 for Tomorrow**:
-`\\wsl.localhost\Ubuntu-24.04\home\syed\PhD\Zindigi_Underwater\submissions\sub_grand_ensemble_gbdt_nn.csv`
-(Combines GBDT multi-tree ensemble + Deep Learning SpecNet + Exact Vertex Calibration).
-
-📁 **Priority #2 for Tomorrow**:
-`\\wsl.localhost\Ubuntu-24.04\home\syed\PhD\Zindigi_Underwater\submissions\sub_blend_gbdt_phys_vertex103.csv`
-(GBDT + Physical acoustic broadband excess).
+## 6. Daily Submission Strategy (2 Submissions / Day)
+- **Submission #1 for Today (Sub 6 - Done)**:
+  `submissions/sub_grand_ensemble_gbdt_nn.csv` (70% GBDT + 30% SpecNet) $\to$ **`0.777170275` (All-time best score!)**
+- **Submission #2 for Today (Final Slot for Today)**:
+  `submissions/sub_grand_ensemble_50_50.csv` (50% GBDT + 50% SpecNet, calibrated to vertex `0.103300`).
+  - *Rationale*: Sub 6 proved that blending SpecNet produces massive gains (+0.00475). Equal weighting (50/50) pushes the blend deeper into the SpecNet advantage (9.1% lower OOF RMSE) while retaining equal tree regularization.
