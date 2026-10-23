@@ -1,0 +1,83 @@
+{
+  "created": "2026-10-21T20:07:36",
+  "script_sha256": "1e3fb6115b0da08de6c157d0cc622cd0616e9474e829d841551b03e59a188027",
+  "features_sha256": "9e72035de922da4148665737f72445bad8983cc341a0990c3ec43afe3631b13f",
+  "synth_sha256": "668d25b7897b8b7f69183a2cfb4442e6f1fa69db2f527e0079d4ae37c64c24a6",
+  "synth_script_sha256": "321905e154b6051c652a0c7e04b237dec21c555422caa3e511a92afb20ffb77c",
+  "params": {
+    "objective": "regression",
+    "learning_rate": 0.05,
+    "num_leaves": 63,
+    "min_child_samples": 100,
+    "feature_fraction": 0.7,
+    "bagging_fraction": 0.8,
+    "bagging_freq": 1,
+    "lambda_l2": 1.0,
+    "verbose": -1,
+    "num_threads": 4
+  },
+  "hurdle": false,
+  "per_station": [
+    {
+      "station": "01_Richards_Bay",
+      "n": 25054,
+      "rmse": 0.08784418480652573,
+      "zero_window_mean_pred": 0.046674323274636276,
+      "iters": "2000"
+    },
+    {
+      "station": "02_Durban",
+      "n": 25165,
+      "rmse": 0.05803052506075384,
+      "zero_window_mean_pred": 0.018737664868458286,
+      "iters": "2000"
+    },
+    {
+      "station": "04_Bird_Island",
+      "n": 25178,
+      "rmse": 0.06518668928184997,
+      "zero_window_mean_pred": 0.031043108222165387,
+      "iters": "2000"
+    },
+    {
+      "station": "05_St_Croix_Island",
+      "n": 24837,
+      "rmse": 0.05316913200357061,
+      "zero_window_mean_pred": 0.014949529226807843,
+      "iters": "2000"
+    },
+    {
+      "station": "07_St_Francis",
+      "n": 25075,
+      "rmse": 0.20283335888463697,
+      "zero_window_mean_pred": 0.1866262357293896,
+      "iters": "2000"
+    },
+    {
+      "station": "09_Fish_Hoek",
+      "n": 24805,
+      "rmse": 0.07392729691925452,
+      "zero_window_mean_pred": 0.03586398881254926,
+      "iters": "2000"
+    },
+    {
+      "station": "10_Sea_Point",
+      "n": 24787,
+      "rmse": 0.04558194206623742,
+      "zero_window_mean_pred": 0.010470354763280553,
+      "iters": "1999"
+    },
+    {
+      "station": "13_Saldhana_Bay",
+      "n": 25099,
+      "rmse": 0.07188472743237784,
+      "zero_window_mean_pred": 0.027931718580405742,
+      "iters": "2000"
+    }
+  ],
+  "oof_rmse": 0.09496474402032287,
+  "test_pred_mean": 0.3405204205481992,
+  "test_pred_std": 0.25579880731719357,
+  "file_sha256": "0d328281c195e30e64c7a0c306c031a267b3312d4a551bdee1b3140291cb6767",
+  "seconds": 702.1009759902954
+}

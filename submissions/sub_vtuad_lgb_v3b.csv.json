@@ -1,0 +1,83 @@
+{
+  "created": "2026-10-21T20:55:05",
+  "script_sha256": "1e3fb6115b0da08de6c157d0cc622cd0616e9474e829d841551b03e59a188027",
+  "features_sha256": "9e72035de922da4148665737f72445bad8983cc341a0990c3ec43afe3631b13f",
+  "synth_sha256": "668d25b7897b8b7f69183a2cfb4442e6f1fa69db2f527e0079d4ae37c64c24a6",
+  "synth_script_sha256": "321905e154b6051c652a0c7e04b237dec21c555422caa3e511a92afb20ffb77c",
+  "params": {
+    "objective": "regression",
+    "learning_rate": 0.05,
+    "num_leaves": 63,
+    "min_child_samples": 100,
+    "feature_fraction": 0.7,
+    "bagging_fraction": 0.8,
+    "bagging_freq": 1,
+    "lambda_l2": 1.0,
+    "verbose": -1,
+    "num_threads": 4
+  },
+  "hurdle": true,
+  "per_station": [
+    {
+      "station": "01_Richards_Bay",
+      "n": 25054,
+      "rmse": 0.08932321136786546,
+      "zero_window_mean_pred": 0.04407783321673517,
+      "iters": "(1426, 2000)"
+    },
+    {
+      "station": "02_Durban",
+      "n": 25165,
+      "rmse": 0.055854334149885006,
+      "zero_window_mean_pred": 0.013426574408926637,
+      "iters": "(1560, 2000)"
+    },
+    {
+      "station": "04_Bird_Island",
+      "n": 25178,
+      "rmse": 0.0649828827107554,
+      "zero_window_mean_pred": 0.01719786836914611,
+      "iters": "(1777, 2000)"
+    },
+    {
+      "station": "05_St_Croix_Island",
+      "n": 24837,
+      "rmse": 0.050528816253964125,
+      "zero_window_mean_pred": 0.00897807687995838,
+      "iters": "(1598, 2000)"
+    },
+    {
+      "station": "07_St_Francis",
+      "n": 25075,
+      "rmse": 0.1901784314654136,
+      "zero_window_mean_pred": 0.11843010492567384,
+      "iters": "(1654, 2000)"
+    },
+    {
+      "station": "09_Fish_Hoek",
+      "n": 24805,
+      "rmse": 0.07145441868089362,
+      "zero_window_mean_pred": 0.0235645230227865,
+      "iters": "(1507, 1998)"
+    },
+    {
+      "station": "10_Sea_Point",
+      "n": 24787,
+      "rmse": 0.04372679288380657,
+      "zero_window_mean_pred": 0.009170314701384645,
+      "iters": "(1511, 1999)"
+    },
+    {
+      "station": "13_Saldhana_Bay",
+      "n": 25099,
+      "rmse": 0.06938193102555018,
+      "zero_window_mean_pred": 0.018536114867932905,
+      "iters": "(1503, 1999)"
+    }
+  ],
+  "oof_rmse": 0.09082705279029774,
+  "test_pred_mean": 0.3410003634008283,
+  "test_pred_std": 0.2551300345280694,
+  "file_sha256": "1d4a7de1ed6e0fe101e9e60bc811ffb72a3c87a39d8c5b73fc70b66952d50079",
+  "seconds": 2847.850764989853
+}

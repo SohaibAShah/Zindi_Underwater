@@ -1,0 +1,74 @@
+{
+  "created": "2026-10-21T15:32:58",
+  "script_sha256": "72f8d86efb67833bd5041ea60f1134a8f2de32596aeee5dcb354f844e4cb38de",
+  "features_sha256": "01acd2d66102746dfd5fd2fbd767a88a260ff7fb750abc7c7cc4a3b57d45d689",
+  "synth_sha256": "668d25b7897b8b7f69183a2cfb4442e6f1fa69db2f527e0079d4ae37c64c24a6",
+  "synth_script_sha256": "29f6762552e002e3ced65ad485cc9541c2e992b9b96a40d6655f44ddb0a1d21c",
+  "params": {
+    "objective": "regression",
+    "learning_rate": 0.05,
+    "num_leaves": 63,
+    "min_child_samples": 100,
+    "feature_fraction": 0.7,
+    "bagging_fraction": 0.8,
+    "bagging_freq": 1,
+    "lambda_l2": 1.0,
+    "verbose": -1,
+    "num_threads": 4
+  },
+  "per_station": [
+    {
+      "station": "01_Richards_Bay",
+      "n": 25054,
+      "rmse": 0.09290108386153133,
+      "iters": 2000
+    },
+    {
+      "station": "02_Durban",
+      "n": 25165,
+      "rmse": 0.06077733653680325,
+      "iters": 2000
+    },
+    {
+      "station": "04_Bird_Island",
+      "n": 25178,
+      "rmse": 0.07315283905799984,
+      "iters": 2000
+    },
+    {
+      "station": "05_St_Croix_Island",
+      "n": 24837,
+      "rmse": 0.05660650769818279,
+      "iters": 2000
+    },
+    {
+      "station": "07_St_Francis",
+      "n": 25075,
+      "rmse": 0.21374583130328317,
+      "iters": 1997
+    },
+    {
+      "station": "09_Fish_Hoek",
+      "n": 24805,
+      "rmse": 0.07520807892549189,
+      "iters": 1999
+    },
+    {
+      "station": "10_Sea_Point",
+      "n": 24787,
+      "rmse": 0.04806884224469921,
+      "iters": 2000
+    },
+    {
+      "station": "13_Saldhana_Bay",
+      "n": 25099,
+      "rmse": 0.0731604611103819,
+      "iters": 2000
+    }
+  ],
+  "oof_rmse": 0.10002588190230566,
+  "test_pred_mean": 0.34067926961837003,
+  "test_pred_std": 0.25510566367582715,
+  "file_sha256": "a7f89941b5bcfc3c7929ae2428d424d327657e99934aea091efa1ba218947b56",
+  "seconds": 527.3327393531799
+}
