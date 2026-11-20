@@ -44,7 +44,7 @@ Last updated 2026-11-19.
 ## 4. Current Submission Candidates
 
 📁 **Ready for Today's 2nd Submission (1 / 2 used)**:
-[`submissions/sub_champion_v7_vertex_tuned.csv`](file:////wsl.localhost/Ubuntu-24.04/home/syed/PhD/Zindigi_Underwater/submissions/sub_champion_v7_vertex_tuned.csv)
+[`submissions/sub_champion_v7_vertex_tuned.csv`](file:////wsl.localhost/Ubuntu-24.04/home/syed/PhD/Zindi_Underwater/submissions/sub_champion_v7_vertex_tuned.csv)
 - **Share Added Vessel**: `0.137573` mean, `14.60%` zeros (219 windows), max `0.246231`.
 - **Score Added Vessel**: Dual cavitation + propulsion evidence score.
 - **Integrity**: 100% verified, 0 nulls, range $[0, 1]$.
