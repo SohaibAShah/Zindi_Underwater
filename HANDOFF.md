@@ -1,6 +1,6 @@
 # HANDOFF - Zindi French Embassy Underwater Vessel Noise Challenge
 
-Last updated 2026-11-19.
+Last updated 2026-11-21.
 
 ## 1. Challenge & Objectives
 - **Competition**: [Underwater Vessel Noise Challenge by the French Embassy in South Africa](https://zindi.world/competitions/french-embassy-underwater-vessel-noise-challenge)
