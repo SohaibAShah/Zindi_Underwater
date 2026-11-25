@@ -31,6 +31,11 @@
   - For comparison, CNN v1 on the same val: RMSE 0.19, AUC 0.73, empty+ambient 0.235, which mirrors the LB failure.
 - Submitted 2026-11-25 as `uFhTTC4U`: **LB 0.703374** (RMSE 0.2966). That beats the raw CNN v1 (0.6644, the same model family without uncounted sources) by +0.039. This is the best COMPLIANT score so far; V6-V9 (0.80) used LB-chosen shrinkage, which is not allowed.
 - Final-selection note: the currently ticked finals (86ffETNT = V9, WKV4sCbZ = V6) are non-compliant under thread 36407.
+- **v4 (2026-11-25):** `synth_v3.py --v4` adds a second counted passage (p=0.25), up to 3 HearMyShip passes over -10 to +25 dB, and a second-background mix (p=0.3). Data: `synthv4_train_s20/s21`, `synthv4_val_s22`.
+  - Three CNNs, each with a station pair held out (`runs/cnn_v4_m1..3`): within-val RMSE 0.060.
+  - `scripts/ensemble_v4.py`: held-out-station RMSE 0.0729. Shrink chosen on that held-out validation = 0.97 (about 1, so the models are not over-confident on unseen stations).
+  - Candidate `submissions/sub_cnn_v4_ens.csv`, NOT submitted (both slots for 2026-11-25 used).
+  - CNN v3 on v4 val: 0.064, so the v4 extras only mildly fool v3. Expect a small LB gain at most.
 - Declaration draft for the forum: `docs/external_data_declaration.md` (the user must post it).
 
 ## SESSION 2026-11-25: real-passage grid CNN (read this before more vertex tuning)

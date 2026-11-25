@@ -50,6 +50,10 @@ P_VBG = 0.35                   # windows with uncounted VTUAD background-class a
 VBG_REL_DB = (-15.0, 5.0)      # its mean broadband level relative to the background mean
 P_DROP_FIRST, P_DROP_LAST = 0.5, 0.15
 VAL_HULL_MOD = 5               # hulls with hash % 5 == 0 are validation-only
+HMS_MAX_PASSES = 1            # v4: up to this many independent small-craft passes (uniform count 1..max)
+P_BGMIX = 0.0                  # v4: uncounted second same-station background (different time)
+BGMIX_DB = (-15.0, 3.0)
+P_SECOND = 0.0                 # v4: probability of a second counted passage ("count" is not scored)
 
 
 def hull_is_val(h):
@@ -136,11 +140,16 @@ def synthesize(n, seed, clip_split):
         present[0] = rng.random() >= P_DROP_FIRST
         present[14] = rng.random() >= P_DROP_LAST
         ref = np.median(e_bg.sum(1))
-        if rng.random() < P_HMS:                                          # uncounted natural vessel
-            k = rng.integers(len(hms_sl))
-            v = hms_pass(hms_sl[k], hms_speed[k], rng)
-            v *= ref * 10 ** (rng.uniform(*HMS_PEAK_SNR_DB) / 10) / v.sum(1).max()
-            e_bg = e_bg + v; flags[i, 0] = 1
+        if rng.random() < P_BGMIX:                                        # uncounted second real background
+            s1 = starts[rng.integers(len(starts))]
+            e_bg = e_bg + 10 ** (A[s1:s1 + 15].astype(np.float64) / 10) * 10 ** (rng.uniform(*BGMIX_DB) / 10)
+        if rng.random() < P_HMS:                                          # uncounted natural vessel(s)
+            for _ in range(rng.integers(1, HMS_MAX_PASSES + 1)):
+                k = rng.integers(len(hms_sl))
+                v = hms_pass(hms_sl[k], hms_speed[k], rng)
+                v *= ref * 10 ** (rng.uniform(*HMS_PEAK_SNR_DB) / 10) / v.sum(1).max()
+                e_bg = e_bg + v
+            flags[i, 0] = 1
         if rng.random() < P_VBG:                                          # uncounted ONC ambient
             a = vtuad_ambient(clips_bg, rng)
             a *= e_bg.sum(1).mean() * 10 ** (rng.uniform(*VBG_REL_DB) / 10) / a.sum(1).mean()
@@ -149,6 +158,8 @@ def synthesize(n, seed, clip_split):
         if rng.random() >= P_ZERO:
             j = rng.integers(len(clips))
             v = sv.place_passage(clips[j], rng)
+            if rng.random() < P_SECOND:
+                v = v * rng.uniform(0.1, 1.0) + sv.place_passage(clips[rng.integers(len(clips))], rng) * rng.uniform(0.1, 1.0)
             if v[present].sum() > 0:
                 share = np.exp(rng.uniform(*np.log(SHARE_RANGE)))
                 v *= share / (1 - share) * e_bg[present].sum() / v[present].sum()
@@ -167,11 +178,14 @@ if __name__ == "__main__":
     ap.add_argument("--n", type=int, default=150000)
     ap.add_argument("--seed", type=int, default=10)
     ap.add_argument("--clips", choices=["train", "val", "all"], default="train")
+    ap.add_argument("--v4", action="store_true", help="richer uncounted sound + multi-passage priors")
     a = ap.parse_args()
     # Counted-passage channel/time priors (a priori, applied inside synth_vtuad.place_passage).
     sv.STRETCH, sv.TILT_DB_PER_OCT, sv.P_HP = (0.5, 6.0), 6.0, 0.3
+    if a.v4:
+        HMS_MAX_PASSES, HMS_PEAK_SNR_DB, P_BGMIX, P_SECOND = 3, (-10.0, 25.0), 0.3, 0.25
     d = synthesize(a.n, a.seed, a.clips)
-    out = ROOT / f"data/processed/synth/synthv3_{a.clips}_s{a.seed}.npz"
+    out = ROOT / f"data/processed/synth/synth{'v4' if a.v4 else 'v3'}_{a.clips}_s{a.seed}.npz"
     np.savez_compressed(out, **d)
     y = d["y"]
     print(f"saved {out}: n={len(y)} zeros={np.mean(y == 0):.3f} mean={y.mean():.4f} "

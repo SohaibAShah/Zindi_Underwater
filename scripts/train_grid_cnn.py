@@ -83,7 +83,7 @@ def main():
     Xs, ys = [], []
     for s in a.train.split(","):
         d = np.load(SYNTH / f"{s}.npz")
-        keep = d["station"] != a.holdout_station
+        keep = ~np.isin(d["station"], a.holdout_station.split(","))
         Xs.append(d["X"][keep]); ys.append(d["y"][keep])
     Xtr, ytr = featurize(np.concatenate(Xs)), np.concatenate(ys).astype(np.float32)
     del Xs
@@ -124,7 +124,7 @@ def main():
     pte = predict(model, Xte, dev)
     per_station = {s: float(np.sqrt(np.mean((pv[sva == s] - yva[sva == s]) ** 2))) for s in np.unique(sva)}
     for s, r in per_station.items():
-        print(f"  val {s:20s} RMSE {r:.4f}{'  (held out)' if s == a.holdout_station else ''}")
+        print(f"  val {s:20s} RMSE {r:.4f}{'  (held out)' if s in a.holdout_station.split(',') else ''}")
     zero = yva == 0
     print(f"val RMSE {np.sqrt(np.mean((pv - yva) ** 2)):.4f}  mean pred on empty {pv[zero].mean():.4f}  "
           f"test mean {pte.mean():.4f} std {pte.std():.4f} frac<0.01 {np.mean(pte < 0.01):.3f}", flush=True)
