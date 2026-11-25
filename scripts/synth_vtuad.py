@@ -28,19 +28,25 @@ BANDS = ['TOL_31.6', 'TOL_39.8', 'TOL_50.1', 'TOL_63.1', 'TOL_79.4', 'TOL_100', 
          'TOL_199.5', 'TOL_251.2', 'TOL_316.2', 'TOL_398.1', 'TOL_501.2', 'TOL_631', 'TOL_794.3', 'TOL_1000',
          'TOL_1258.9', 'TOL_1584.9', 'TOL_1995.3', 'TOL_2511.9', 'TOL_3162.3', 'TOL_3981.1', 'TOL_5011.9',
          'TOL_6309.6', 'TOL_7943.3']
-LOG2F = np.log2(10.0 ** (1.5 + 0.1 * np.arange(25)) / 500.0)
+CENTRES = 10.0 ** (1.5 + 0.1 * np.arange(25))
+LOG2F = np.log2(CENTRES / 500.0)
 
 # Generative priors (broad on purpose; none read from the test set or leaderboard).
 P_ZERO = 0.30                  # windows with nothing added
 SHARE_RANGE = (0.005, 0.95)    # log-uniform share for additions
 STRETCH = (0.5, 2.0)           # log-uniform time-stretch of the passage trajectory
 TILT_DB_PER_OCT = 3.0          # channel: uniform spectral tilt in +-this
+P_HP = 0.0                     # channel: probability of a low-frequency cut on the passage
+HP_FC = (40.0, 1500.0)         # low-cut corner (Hz), log-uniform
+HP_SLOPE = (6.0, 24.0)         # low-cut slope below the corner (dB/octave), uniform
 BUMP_DB = 4.0                  # channel: up to two smooth spectral bumps of +-this
 P_DROP_FIRST, P_DROP_LAST = 0.5, 0.15
 P_BG_MIX = 0.4                 # zero-labelled background + second same-station background
 BG_MIX_DB = (-15.0, 3.0)       # level of the second background relative to the first
 P_BG_MOD = 0.0                 # zero-labelled smooth transient on the background (natural ship/weather stand-in)
 BG_MOD_DB = 12.0               # peak gain of that transient, uniform in [0, this]
+P_BUSY = 0.0                   # backgrounds drawn from 'busy' windows (natural passages = hard negatives)
+BUSY_STD_DB = 3.0              # busy: temporal std of broadband level over the 15 minutes >= this
 
 
 def load_backgrounds():
@@ -58,7 +64,11 @@ def load_backgrounds():
             step_all = step.astype(int).rolling(14).sum().to_numpy() == 14
             starts = np.flatnonzero(ok_all & step_all) - 14
             A = t[BANDS].to_numpy(np.float32)
-            out[Path(f).stem] = (A, starts)                                # every valid start (overlapping)
+            bb = pd.Series(10 * np.log10((10 ** (A.astype(np.float64) / 10)).sum(1)))
+            tstd = bb.rolling(15).std().to_numpy()[starts + 14]           # per-start temporal variability
+            busy = starts[tstd >= BUSY_STD_DB]
+            out[Path(f).stem] = (A, starts, busy)                          # every valid start (overlapping)
+            print(f"    busy starts: {len(busy)}", flush=True)
             print(f"  {Path(f).stem}: {len(starts)} window starts", flush=True)
     return out
 
@@ -87,7 +97,11 @@ def place_passage(blocks, rng):
     tilt = rng.uniform(-TILT_DB_PER_OCT, TILT_DB_PER_OCT) * LOG2F
     bumps = sum(rng.uniform(-BUMP_DB, BUMP_DB) * np.exp(-0.5 * ((np.arange(25) - rng.uniform(0, 24)) / rng.uniform(1.5, 5)) ** 2)
                 for _ in range(rng.integers(0, 3)))
-    return slots.reshape(15, 6, 25).mean(1) * 10 ** ((tilt + bumps) / 10)
+    hp = 0.0
+    if rng.random() < P_HP:
+        fc = np.exp(rng.uniform(*np.log(HP_FC)))
+        hp = -rng.uniform(*HP_SLOPE) * np.clip(np.log2(fc / CENTRES), 0, None)
+    return slots.reshape(15, 6, 25).mean(1) * 10 ** ((tilt + bumps + hp) / 10)
 
 
 def background_transient(rng):
@@ -105,7 +119,11 @@ def synthesize(n, seed):
     rng = np.random.default_rng(seed)
     bgs = load_backgrounds()
     stations = [s for s in bgs if len(bgs[s][1])]
-    window = lambda s: bgs[s][0][(s0 := bgs[s][1][rng.integers(len(bgs[s][1]))]):s0 + 15].astype(np.float64)
+    def window(s):
+        A, starts, busy = bgs[s]
+        pool = busy if (len(busy) and rng.random() < P_BUSY) else starts
+        s0 = pool[rng.integers(len(pool))]
+        return A[s0:s0 + 15].astype(np.float64)
     ix, clips = load_passages()
     print(f"{sum(len(bgs[s][1]) for s in stations)} background window starts, {len(clips)} passages", flush=True)
     X = np.empty((n, 15, 25), np.float32)
@@ -145,10 +163,19 @@ if __name__ == "__main__":
     ap.add_argument("--n", type=int, default=200000)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--p_bg_mod", type=float, default=P_BG_MOD)
+    ap.add_argument("--p_busy", type=float, default=P_BUSY)
+    ap.add_argument("--tilt", type=float, default=TILT_DB_PER_OCT)
+    ap.add_argument("--p_hp", type=float, default=P_HP)
+    ap.add_argument("--stretch_max", type=float, default=STRETCH[1])
+    ap.add_argument("--tag", default="")
     a = ap.parse_args()
     P_BG_MOD = a.p_bg_mod
+    P_BUSY = a.p_busy
+    TILT_DB_PER_OCT = a.tilt
+    P_HP = a.p_hp
+    STRETCH = (STRETCH[0], a.stretch_max)
     d = synthesize(a.n, a.seed)
-    out = ROOT / f"data/processed/synth/synth_s{a.seed}.npz"
+    out = ROOT / f"data/processed/synth/synth{a.tag}_s{a.seed}.npz"
     out.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out, **d)
     y = d["y"]
