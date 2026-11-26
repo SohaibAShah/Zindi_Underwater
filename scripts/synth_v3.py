@@ -53,6 +53,7 @@ VAL_HULL_MOD = 5               # hulls with hash % 5 == 0 are validation-only
 HMS_MAX_PASSES = 1            # v4: up to this many independent small-craft passes (uniform count 1..max)
 P_BGMIX = 0.0                  # v4: uncounted second same-station background (different time)
 BGMIX_DB = (-15.0, 3.0)
+USE_CONTAINER = False
 P_SECOND = 0.0                 # v4: probability of a second counted passage ("count" is not scored)
 
 
@@ -118,6 +119,16 @@ def synthesize(n, seed, clip_split):
     bgs = load_backgrounds()
     stations = [s for s in bgs if len(bgs[s][1])]
     ix, clips = sv.load_passages()
+    if USE_CONTAINER:                     # counted reference = full released container (includes its ambient)
+        cdir = ROOT / "data/processed/vtuad_tol_container"
+        n_swap = 0
+        for k, u in enumerate(ix["uid"]):
+            f = cdir / f"{u}.npy"
+            if f.exists():
+                c = np.load(f)
+                if np.isfinite(c).all() and len(c) >= 6:
+                    clips[k] = c; n_swap += 1
+        print(f"container references: {n_swap} of {len(clips)} clips", flush=True)
     if clip_split != "all":
         keep = [i for i, h in enumerate(ix["hull_id"]) if hull_is_val(h) == (clip_split == "val")]
         ix, clips = ix.iloc[keep].reset_index(drop=True), [clips[i] for i in keep]
@@ -179,13 +190,16 @@ if __name__ == "__main__":
     ap.add_argument("--seed", type=int, default=10)
     ap.add_argument("--clips", choices=["train", "val", "all"], default="train")
     ap.add_argument("--v4", action="store_true", help="richer uncounted sound + multi-passage priors")
+    ap.add_argument("--container", action="store_true", help="counted passages use full VTUAD containers")
+    ap.add_argument("--tag", default="")
     a = ap.parse_args()
     # Counted-passage channel/time priors (a priori, applied inside synth_vtuad.place_passage).
     sv.STRETCH, sv.TILT_DB_PER_OCT, sv.P_HP = (0.5, 6.0), 6.0, 0.3
     if a.v4:
         HMS_MAX_PASSES, HMS_PEAK_SNR_DB, P_BGMIX, P_SECOND = 3, (-10.0, 25.0), 0.3, 0.25
+    USE_CONTAINER = a.container
     d = synthesize(a.n, a.seed, a.clips)
-    out = ROOT / f"data/processed/synth/synth{'v4' if a.v4 else 'v3'}_{a.clips}_s{a.seed}.npz"
+    out = ROOT / f"data/processed/synth/synth{'v4' if a.v4 else 'v3'}{a.tag}_{a.clips}_s{a.seed}.npz"
     np.savez_compressed(out, **d)
     y = d["y"]
     print(f"saved {out}: n={len(y)} zeros={np.mean(y == 0):.3f} mean={y.mean():.4f} "

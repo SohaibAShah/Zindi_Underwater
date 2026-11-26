@@ -36,6 +36,11 @@
   - `scripts/ensemble_v4.py`: held-out-station RMSE 0.0729. Shrink chosen on that held-out validation = 0.97 (about 1, so the models are not over-confident on unseen stations).
   - Candidate `submissions/sub_cnn_v4_ens.csv`, NOT submitted (both slots for 2026-11-25 used).
   - CNN v3 on v4 val: 0.064, so the v4 extras only mildly fool v3. Expect a small LB gain at most.
+- **v5c (2026-11-26): full VTUAD containers as counted references** (organiser text: a reference "may include ambient sound from its original recording").
+  - Containers come from the per-class `vtuad_wav_*.zip` (20.8 GB; Zenodo throttles curl here, so the user downloaded them in a browser; `scripts/import_containers.sh` checks MD5s). Converted with `scripts/vtuad_containers_to_tol.py` into `data/processed/vtuad_tol_container/`: 487 clips, 161 of them +300 s of ambient.
+  - Generator: `synth_v3.py --v4 --container --tag c` produced `synthv4c_*`. Three station-held-out CNNs `runs/cnn_v5c_m1..3`: within-val RMSE 0.064/0.064/0.069.
+  - Ensemble: held-out-station RMSE 0.0816 (on its own val, which is harder than v4's), validation-chosen shrink 0.93. Candidate `submissions/sub_cnn_v5c_ens.csv`, NOT submitted.
+  - The models' test outputs (mean about 0.32) barely move from v4.
 - Declaration draft for the forum: `docs/external_data_declaration.md` (the user must post it).
 
 ## SESSION 2026-11-25: real-passage grid CNN (read this before more vertex tuning)

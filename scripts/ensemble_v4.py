@@ -6,6 +6,7 @@ scored on stations each model never trained on. No leaderboard or Test.csv stati
   .venv/bin/python -I scripts/ensemble_v4.py runs/cnn_v4_m1_* runs/cnn_v4_m2_* runs/cnn_v4_m3_*
 Writes submissions/sub_cnn_v4_ens.csv and runs/ens_v4_<timestamp>/record.json
 """
+import argparse
 import json
 import sys
 import time
@@ -18,7 +19,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    runs = [Path(r) for r in sys.argv[1:]]
+    ap = argparse.ArgumentParser()
+    ap.add_argument("runs", nargs="+")
+    ap.add_argument("--out", default="sub_cnn_v4_ens.csv")
+    a = ap.parse_args()
+    runs = [Path(r) for r in a.runs]
     recs = [json.loads((r / "record.json").read_text()) for r in runs]
     val = recs[0]["args"]["val"]
     assert all(r["args"]["val"] == val and r["args"]["val_n"] == recs[0]["args"]["val_n"] for r in recs)
@@ -46,14 +51,14 @@ def main():
     ids = pd.read_csv(ROOT / "data/raw/Test.csv", usecols=["ID"])["ID"]
     pt = np.clip(np.mean([np.load(r / "test.npy") for r in runs], 0) * g, 0, 1)
     pd.DataFrame({"ID": ids, "share_added_vessel": pt, "score_added_vessel": pt}).to_csv(
-        ROOT / "submissions/sub_cnn_v4_ens.csv", index=False)
+        ROOT / "submissions" / a.out, index=False)
     out = ROOT / "runs" / f"ens_v4_{time.strftime('%Y%m%d_%H%M%S')}"
     out.mkdir(parents=True, exist_ok=True)
     (out / "record.json").write_text(json.dumps(dict(
         runs=[str(r) for r in runs], val=val, shrink=g, heldout_rmse_raw=rm(oof[m], y[m]),
         heldout_rmse_shrunk=min(scores), per_station={s: rm(oof[st == s] * g, y[st == s]) for s in sorted(set(st[m]))}),
         indent=2))
-    print(f"wrote submissions/sub_cnn_v4_ens.csv and {out}")
+    print(f"wrote submissions/{a.out} and {out}")
 
 
 if __name__ == "__main__":
