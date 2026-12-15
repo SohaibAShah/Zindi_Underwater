@@ -1,5 +1,21 @@
 # HANDOFF - Zindi French Embassy Underwater Vessel Noise Challenge
 
+## STATUS UPDATE 2026-11-27 (read first; supersedes the 2026-11-25 block below where they differ)
+
+- **Zindi submissions list (checked 2026-11-27):**
+
+| ID | File | Public LB | Compliant? |
+| :--- | :--- | :---: | :--- |
+| `jDULVKgo` | `sub_cnn_v5c_ens.csv` | **0.717616** | Yes: shrink 0.93 chosen on own held-out-station validation |
+| `sdjX1yWJ` | `sub_cnn_v4_ens.csv` | 0.703929 | Yes: shrink 0.97 chosen on own validation |
+| `uFhTTC4U` | CNN v3 | 0.703374 | Yes |
+| `zhd1WpeY` | `sub_diag_cnn_v1_raw.csv` (diagnostic) | 0.664400 | Yes (diagnostic) |
+| `86ffETNT` | V9 `sub_champion_v9_smooth_gate_vertex.csv` | 0.804207 | **No**: vertex calibrated to LB. **Ticked as a final selection**, so it must be unticked before the deadline. |
+| `gDdc88nc` | V8 | 0.803641 | No |
+
+- Best compliant LB is now **`jDULVKgo` at 0.717616** (v5c ensemble). The v4 and v5c candidates listed as "NOT submitted" below are now submitted.
+- The ticked final `86ffETNT` is non-compliant under thread 36407. Replace it with `jDULVKgo` (or a better compliant run).
+
 ## STATUS UPDATE 2026-11-25 (read first)
 
 - Path: `/home/syed/PhD/Zindi_Competitions/Zindi_Underwater`. The old path `/home/syed/PhD/Zindi_Underwater` is a symlink to it.
